@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TI · Better Group</title>
+
+  <!-- Fontes -->
+  <link rel="stylesheet" href="styles/fonts.css">
+
+  <!-- Tokens de design (cores, tipografia) -->
+  <link rel="stylesheet" href="styles/tokens.css">
+
+  <!-- Reset e base do documento -->
+  <link rel="stylesheet" href="styles/base.css">
+
+  <!-- Cabeçalho (logo, título, subtítulo) -->
+  <link rel="stylesheet" href="styles/header.css">
+
+  <!-- Seções e cards de serviços -->
+  <link rel="stylesheet" href="styles/sections.css">
+
+  <!-- Botões de adicionar, modal e controles de edição -->
+  <link rel="stylesheet" href="styles/controls.css">
+
+  <!-- Rodapé -->
+  <link rel="stylesheet" href="styles/footer.css">
+</head>
+<body>
+
+  <!-- ─── CABEÇALHO ──────────────────────────────────────────── -->
+  <header class="header">
+    <div id="logo-wrap" class="logo-wrap">
+      <img
+        src="./logo.png"
+        alt="Better Group"
+        onerror="var w=document.getElementById('logo-wrap'); w.className='brand-badge'; w.textContent='BG';"
+      >
+    </div>
+    <span class="brand-name">Better Group</span>
+    <div class="eyebrow">Tecnologia da Informação</div>
+    <h1>Portais &amp; Serviços</h1>
+    <p class="sub">Acesso centralizado aos sistemas e ferramentas da equipe de TI.</p>
+    <div class="rule"></div>
+  </header>
+
+
+  <!-- ─── CONTEÚDO DINÂMICO (renderizado pelo JS via localStorage) ─── -->
+  <main id="main-content"></main>
+
+
+  <!-- ─── RODAPÉ ────────────────────────────────────────────── -->
+  <footer>
+    <strong>Better Group</strong>
+    Tecnologia da Informação &nbsp;·&nbsp; tecnologia@vistaalegre.agr.br
+  </footer>
+
+
+  <!-- ─── MODAL: Adicionar link / seção ─────────────────────── -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <div class="modal-title" id="modal-title">Novo link</div>
+
+      <!-- Campos: link -->
+      <div class="modal-fields" id="modal-fields-link">
+        <label>
+          Nome
+          <input type="text" id="input-title" placeholder="Ex: Sistema de Ponto" autocomplete="off">
+        </label>
+        <label>
+          Descrição
+          <input type="text" id="input-desc" placeholder="Ex: Registro de ponto · RH" autocomplete="off">
+        </label>
+        <label>
+          URL
+          <input type="url" id="input-url" placeholder="http://10.0.0.1:8000" autocomplete="off">
+        </label>
+        <label>
+          Status
+          <select id="input-status">
+            <option value="online">🟢 Online</option>
+            <option value="amber">🟡 Parcial</option>
+            <option value="offline">⚫ Offline</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- Campos: seção -->
+      <div class="modal-fields" id="modal-fields-section" style="display:none">
+        <label>
+          Nome da seção
+          <input type="text" id="input-section-label" placeholder="Ex: Qualidade" autocomplete="off">
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-modal-cancel" id="modal-cancel"  type="button">Cancelar</button>
+        <button class="btn-modal-save"   id="modal-save"    type="button">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ─── MODAL: Confirmar exclusão ─────────────────────────── -->
+  <div class="modal-overlay" id="confirm-overlay">
+    <div class="modal modal-confirm">
+      <div class="modal-title">Confirmar exclusão</div>
+      <p class="confirm-text" id="confirm-text">Tem certeza?</p>
+      <div class="modal-actions">
+        <button class="btn-modal-cancel" id="confirm-cancel" type="button">Cancelar</button>
+        <button class="btn-modal-delete" id="confirm-ok"     type="button">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ─── BOTÃO MODO EDIÇÃO (canto superior direito) ──────────── -->
+  <button class="btn-edit-toggle" id="btn-edit-toggle" type="button">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    <span>Editar</span>
+  </button>
+
+
+  <!-- ─── SCRIPTS ───────────────────────────────────────────── -->
+  <script src="scripts/main.js"></script>
+
+</body>
+</html>

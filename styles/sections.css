@@ -1,0 +1,242 @@
+/* ─── Seções ─────────────────────────────────────────────────── */
+.section {
+  width: 100%;
+  max-width: 480px;
+  margin-bottom: 28px;
+}
+
+/* Cabeçalho da seção: label + botão excluir seção */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding-left: 3px;
+  min-height: 18px;
+}
+
+.section-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 4px;
+  border-radius: var(--radius);
+  transition: outline 0.1s;
+}
+
+/* Drop zone vazia — anel tracejado quando arrastando sobre seção sem cards */
+.cards.drop-empty {
+  outline: 1px dashed var(--accent);
+  outline-offset: 4px;
+}
+
+/* ─── Card ───────────────────────────────────────────────────── */
+.card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  text-decoration: none;
+  color: var(--text-1);
+  transition: background 0.13s ease, border-color 0.13s ease, transform 0.1s ease;
+  user-select: none;
+}
+
+.card:hover {
+  background: var(--surface-hov);
+  border-color: var(--border-hov);
+  transform: translateX(3px);
+}
+
+/* Sem translate no modo edição (drag não fica estranhando) */
+body.edit-mode .card:hover {
+  transform: none;
+}
+
+body.edit-mode .card {
+  cursor: grab;
+}
+body.edit-mode .card:active {
+  cursor: grabbing;
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Card sendo arrastado */
+.card.dragging {
+  opacity: 0.3;
+}
+
+/* Indicadores de drop: linha antes/depois do card */
+.card.drop-before {
+  box-shadow: 0 -3px 0 0 var(--accent);
+}
+.card.drop-after {
+  box-shadow: 0 3px 0 0 var(--accent);
+}
+
+/* ─── Drag handle ────────────────────────────────────────────── */
+.drag-handle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  flex-shrink: 0;
+  color: var(--text-3);
+  cursor: grab;
+  transition: color 0.13s;
+}
+.drag-handle svg { pointer-events: none; }
+.drag-handle:hover { color: var(--text-1); }
+.drag-handle:active { cursor: grabbing; }
+
+body.edit-mode .drag-handle {
+  display: flex;
+}
+
+/* ─── Ícone do card ──────────────────────────────────────────── */
+.card-icon {
+  width: 44px;
+  height: 44px;
+  background: var(--accent-soft);
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.card-icon svg {
+  width: 20px;
+  height: 20px;
+  color: var(--accent);
+}
+
+/* ─── Textos do card ─────────────────────────────────────────── */
+.card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.card-title {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--text-1);
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: 0;
+}
+
+.card-desc {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ─── Lado direito: status + seta/excluir ────────────────────── */
+.card-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.dot.amber { background: var(--amber); }
+.dot.off   { background: var(--text-3); }
+
+/* Seta — visível no modo visualização */
+.view-arrow {
+  display: flex;
+  align-items: center;
+  color: var(--text-3);
+  transition: color 0.13s ease, transform 0.1s ease;
+}
+.card:hover .view-arrow {
+  color: var(--accent);
+  transform: translateX(2px);
+}
+body.edit-mode .view-arrow { display: none; }
+
+/* ─── Botão excluir card (só aparece no modo edição) ─────────── */
+.btn-delete-card {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 9px;
+  border: 1.5px solid rgba(196, 36, 36, 0.30);
+  background: rgba(196, 36, 36, 0.10);
+  color: var(--accent);
+  cursor: pointer;
+  transition:
+    background  0.16s ease,
+    border-color 0.16s ease,
+    color        0.16s ease,
+    transform    0.12s ease,
+    box-shadow   0.16s ease;
+}
+.btn-delete-card svg     { pointer-events: none; }
+.btn-delete-card:hover   {
+  background:   var(--accent);
+  border-color: var(--accent);
+  color:        #fff;
+  transform:    scale(1.06);
+  box-shadow:   0 3px 10px rgba(196, 36, 36, 0.40);
+}
+.btn-delete-card:active  { transform: scale(0.93); box-shadow: none; }
+
+body.edit-mode .btn-delete-card { display: flex; }
+
+/* ─── Botão excluir seção (só aparece no modo edição) ───────── */
+.btn-delete-section {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  transition: background 0.13s, border-color 0.13s, color 0.13s;
+}
+.btn-delete-section svg    { pointer-events: none; }
+.btn-delete-section:hover  {
+  background:   rgba(196, 36, 36, 0.13);
+  border-color: rgba(196, 36, 36, 0.35);
+  color:        var(--accent);
+}
+
+body.edit-mode .btn-delete-section { display: flex; }

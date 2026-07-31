@@ -1,0 +1,54 @@
+/* ─── Design Tokens ──────────────────────────────────────────── */
+:root {
+  /* Paleta — modo escuro (padrão) */
+  --bg:           #0B0B0B;
+  --surface:      #161616;
+  --surface-hov:  #1E1E1E;
+  --border:       #282828;
+  --border-hov:   #B81C1C;
+  --accent:       #C42424;
+  --accent-soft:  rgba(196, 36, 36, 0.11);
+  --accent-glow:  rgba(196, 36, 36, 0.20);
+  --text-1:       #EEECEA;
+  --text-2:       #787472;
+  --text-3:       #464240;
+  --green:        #22c55e;
+  --amber:        #f59e0b;
+
+  /* Tipografia */
+  --ff:           'Poppins', system-ui, -apple-system, sans-serif;
+
+  /* Forma */
+  --radius:       10px;
+}
+
+/* Modo claro — via media query */
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg:          #F2EEE8;
+    --surface:     #FDFCFA;
+    --surface-hov: #EDE8E0;
+    --border:      #DDD8D0;
+    --border-hov:  #8B1818;
+    --accent:      #8B1818;
+    --accent-soft: rgba(139, 24, 24, 0.08);
+    --accent-glow: rgba(139, 24, 24, 0.14);
+    --text-1:      #1A1918;
+    --text-2:      #5A5755;
+    --text-3:      #ABA7A2;
+  }
+}
+
+/* Overrides manuais via data-theme */
+:root[data-theme="dark"] {
+  --bg: #0B0B0B; --surface: #161616; --surface-hov: #1E1E1E;
+  --border: #282828; --border-hov: #B81C1C; --accent: #C42424;
+  --accent-soft: rgba(196, 36, 36, 0.11); --accent-glow: rgba(196, 36, 36, 0.20);
+  --text-1: #EEECEA; --text-2: #787472; --text-3: #464240;
+}
+:root[data-theme="light"] {
+  --bg: #F2EEE8; --surface: #FDFCFA; --surface-hov: #EDE8E0;
+  --border: #DDD8D0; --border-hov: #8B1818; --accent: #8B1818;
+  --accent-soft: rgba(139, 24, 24, 0.08); --accent-glow: rgba(139, 24, 24, 0.14);
+  --text-1: #1A1918; --text-2: #5A5755; --text-3: #ABA7A2;
+}
