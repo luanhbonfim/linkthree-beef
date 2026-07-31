@@ -68,7 +68,7 @@ async function loadData() {
     saveData(defaults);
     return defaults;
   } catch (err) {
-    console.warn('[Portal TI] API indisponível, usando dados locais:', err);
+    console.warn('[Portal TI] API indisponível, usando defaults:', err);
     return JSON.parse(JSON.stringify(DEFAULT_DATA));
   }
 }
@@ -118,11 +118,14 @@ function sectionHTML(section) {
     </section>`;
 }
 
-/* ─── Render ─────────────────────────────────────────────────── */
+/* ─── Render
+   Aceita data opcional para evitar race condition entre POST (save)
+   e GET (loadData) quando chamado logo após salvar localmente.
+   ─────────────────────────────────────────────────────────────── */
 const main = document.getElementById('main-content');
 
-async function render() {
-  const data = await loadData();
+async function render(data = null) {
+  if (!data) data = await loadData();
   main.innerHTML =
     data.sections.map(sectionHTML).join('') +
     `<button class="btn-add-section" id="btn-add-section" type="button">${SVG.plus} Nova seção</button>`;
@@ -177,15 +180,16 @@ async function handleAddSave() {
       status: document.getElementById('input-status').value,
     };
     const sec = data.sections.find(s => s.id === _addSectionId);
-    if (sec) { sec.links.push(link); saveData(data); }
+    if (!sec) return;
+    sec.links.push(link);
   } else {
     const label = document.getElementById('input-section-label').value.trim();
     if (!label) { document.getElementById('input-section-label').focus(); return; }
     data.sections.push({ id: uid(), label, links: [] });
-    saveData(data);
   }
+  saveData(data);
   closeAddModal();
-  await render();
+  await render(data); // passa data local — sem race condition
 }
 
 /* ─── Modal: Confirmar exclusão ──────────────────────────────── */
@@ -224,7 +228,7 @@ async function handleConfirmDelete() {
   }
   saveData(data);
   closeConfirmModal();
-  await render();
+  await render(data); // passa data local — sem race condition
 }
 
 /* ─── Drag and Drop ──────────────────────────────────────────── */
@@ -249,7 +253,8 @@ function onHandleDragEnd(e) {
   const card = e.currentTarget.closest('.card');
   if (card) card.classList.remove('dragging');
   clearDropStyles();
-  dragId = null; dragSectionId = null;
+  /* Não zera dragId aqui — o drop handler precisa dele.
+     O drop sempre dispara antes do dragend. */
 }
 
 function onCardsAreaDragOver(e) {
@@ -272,32 +277,53 @@ async function onCardsAreaDrop(e) {
   if (!dragId) return;
   clearDropStyles();
 
+  /* Captura tudo do evento ANTES de qualquer await —
+     o dragend pode disparar durante o await e alterar estado */
+  const capturedDragId        = dragId;
+  const capturedDragSectionId = dragSectionId;
+  dragId = null; dragSectionId = null; // reseta agora, antes do await
+
+  const targetCard    = e.target.closest('.card');
+  const targetCards   = e.target.closest('.cards');
+  const dropY         = e.clientY;
+  const targetCardId  = targetCard?.dataset.id;
+  const targetSectionId =
+    targetCard?.closest('.section')?.dataset.sectionId ??
+    targetCards?.dataset.sectionId;
+  let insertAfter = false;
+  if (targetCard) {
+    const rect = targetCard.getBoundingClientRect();
+    insertAfter = dropY > rect.top + rect.height / 2;
+  }
+
   const data = await loadData();
+
+  /* Remove o link da posição original */
   let movedLink = null;
   for (const sec of data.sections) {
-    const idx = sec.links.findIndex(l => l.id === dragId);
+    const idx = sec.links.findIndex(l => l.id === capturedDragId);
     if (idx !== -1) { [movedLink] = sec.links.splice(idx, 1); break; }
   }
   if (!movedLink) { await render(); return; }
 
-  const targetCard  = e.target.closest('.card');
-  const targetCards = e.target.closest('.cards');
-
-  if (targetCard && targetCard.dataset.id !== dragId) {
-    const targetSec = data.sections.find(s => s.id === targetCard.closest('.section').dataset.sectionId);
-    const tIdx      = targetSec.links.findIndex(l => l.id === targetCard.dataset.id);
-    const rect      = targetCard.getBoundingClientRect();
-    targetSec.links.splice(e.clientY > rect.top + rect.height / 2 ? tIdx + 1 : tIdx, 0, movedLink);
-  } else if (targetCards) {
-    const targetSec = data.sections.find(s => s.id === targetCards.dataset.sectionId);
-    if (targetSec) targetSec.links.push(movedLink);
+  /* Insere na posição de destino */
+  if (targetCardId && targetCardId !== capturedDragId) {
+    const tSec = data.sections.find(s => s.id === targetSectionId);
+    if (tSec) {
+      const tIdx = tSec.links.findIndex(l => l.id === targetCardId);
+      tSec.links.splice(insertAfter ? tIdx + 1 : tIdx, 0, movedLink);
+    }
+  } else if (targetSectionId) {
+    const tSec = data.sections.find(s => s.id === targetSectionId);
+    if (tSec) tSec.links.push(movedLink);
   } else {
-    const origSec = data.sections.find(s => s.id === dragSectionId);
+    /* Soltar fora de qualquer seção: devolve à seção original */
+    const origSec = data.sections.find(s => s.id === capturedDragSectionId);
     if (origSec) origSec.links.push(movedLink);
   }
 
   saveData(data);
-  await render();
+  await render(data); // passa data local — sem race condition entre POST e GET
 }
 
 /* ─── Bind events após render ────────────────────────────────── */
