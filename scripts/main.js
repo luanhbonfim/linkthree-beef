@@ -98,7 +98,8 @@ function cardHTML(link) {
        data-desc="${esc(link.desc)}"
        data-url="${esc(link.url || '#')}"
        data-status="${esc(link.status)}"
-       draggable="false">
+       draggable="false"
+       target="_blank" rel="noopener">
       <div class="drag-handle" draggable="true" title="Arrastar para mover">${SVG.grip}</div>
       <div class="card-icon">${ICON_MAP[link.id] || SVG.link}</div>
       <div class="card-body">
