@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Portal TI · Better Group
-Servidor: arquivos estáticos + persistência em PostgreSQL (schema linkthree).
+Servidor: arquivos estáticos + persistência em PostgreSQL (schema linktree).
 Fallback automático para data.json se o banco não estiver configurado.
 
 Endpoints:
@@ -58,18 +58,18 @@ def pg_init():
     with _pg_conn() as conn:
         with conn.cursor() as cur:
             cur.execute("""
-                CREATE SCHEMA IF NOT EXISTS linkthree;
+                CREATE SCHEMA IF NOT EXISTS linktree;
 
-                CREATE TABLE IF NOT EXISTS linkthree.sections (
+                CREATE TABLE IF NOT EXISTS linktree.sections (
                     id       TEXT PRIMARY KEY,
                     label    TEXT NOT NULL,
                     position INT  NOT NULL DEFAULT 0
                 );
 
-                CREATE TABLE IF NOT EXISTS linkthree.links (
+                CREATE TABLE IF NOT EXISTS linktree.links (
                     id          TEXT PRIMARY KEY,
                     section_id  TEXT NOT NULL
-                                    REFERENCES linkthree.sections(id)
+                                    REFERENCES linktree.sections(id)
                                     ON DELETE CASCADE,
                     icon        TEXT NOT NULL DEFAULT 'link',
                     title       TEXT NOT NULL,
@@ -80,14 +80,14 @@ def pg_init():
                 );
             """)
         conn.commit()
-    print('[Portal TI] PostgreSQL: schema linkthree OK.')
+    print('[Portal TI] PostgreSQL: schema linktree OK.')
 
 def pg_load():
     """Lê banco e retorna dict no formato da API."""
     with _pg_conn() as conn:
         with conn.cursor() as cur:
             cur.execute(
-                "SELECT id, label FROM linkthree.sections ORDER BY position, id"
+                "SELECT id, label FROM linktree.sections ORDER BY position, id"
             )
             sections = []
             for sec_id, label in cur.fetchall():
@@ -95,7 +95,7 @@ def pg_load():
                 cur2 = conn.cursor()
                 cur2.execute(
                     """SELECT id, icon, title, description, url, status
-                       FROM linkthree.links
+                       FROM linktree.links
                        WHERE section_id = %s
                        ORDER BY position, id""",
                     (sec_id,)
@@ -119,7 +119,7 @@ def pg_save(data):
             # Upsert seções
             for pos, sec in enumerate(sections):
                 cur.execute("""
-                    INSERT INTO linkthree.sections(id, label, position)
+                    INSERT INTO linktree.sections(id, label, position)
                     VALUES (%s, %s, %s)
                     ON CONFLICT(id) DO UPDATE
                         SET label=EXCLUDED.label, position=EXCLUDED.position
@@ -128,17 +128,17 @@ def pg_save(data):
             # Remove seções excluídas (cascade apaga os links)
             if all_sec_ids:
                 cur.execute(
-                    "DELETE FROM linkthree.sections WHERE id NOT IN %s",
+                    "DELETE FROM linktree.sections WHERE id NOT IN %s",
                     (tuple(all_sec_ids),)
                 )
             else:
-                cur.execute("DELETE FROM linkthree.sections")
+                cur.execute("DELETE FROM linktree.sections")
 
             # Upsert links
             for pos_s, sec in enumerate(sections):
                 for pos_l, link in enumerate(sec.get('links', [])):
                     cur.execute("""
-                        INSERT INTO linkthree.links
+                        INSERT INTO linktree.links
                             (id, section_id, icon, title, description, url, status, position)
                         VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
                         ON CONFLICT(id) DO UPDATE SET
@@ -162,11 +162,11 @@ def pg_save(data):
             # Remove links excluídos
             if all_link_ids:
                 cur.execute(
-                    "DELETE FROM linkthree.links WHERE id NOT IN %s",
+                    "DELETE FROM linktree.links WHERE id NOT IN %s",
                     (tuple(all_link_ids),)
                 )
             else:
-                cur.execute("DELETE FROM linkthree.links")
+                cur.execute("DELETE FROM linktree.links")
 
         conn.commit()
 
@@ -177,7 +177,7 @@ def pg_migrate_json():
     try:
         with _pg_conn() as conn:
             with conn.cursor() as cur:
-                cur.execute("SELECT COUNT(*) FROM linkthree.sections")
+                cur.execute("SELECT COUNT(*) FROM linktree.sections")
                 count = cur.fetchone()[0]
         if count > 0:
             print('[Portal TI] Banco já tem dados; data.json ignorado.')
