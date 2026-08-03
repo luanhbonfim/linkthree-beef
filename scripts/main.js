@@ -14,9 +14,10 @@ const SVG = {
   link:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>`,
   grip:     `<svg viewBox="0 0 16 24" fill="currentColor" width="10" height="16"><circle cx="5" cy="5"  r="1.6"/><circle cx="11" cy="5"  r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="11" cy="12" r="1.6"/><circle cx="5" cy="19" r="1.6"/><circle cx="11" cy="19" r="1.6"/></svg>`,
   trash:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>`,
+  pencil:   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
   chevron:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><polyline points="9 18 15 12 9 6"/></svg>`,
   plus:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="13" height="13"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
-  pencil:   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
+  pencilSm: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
   check:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg>`,
 };
 
@@ -29,7 +30,7 @@ const ICON_MAP = {
   'sintegra':        SVG.search,
 };
 
-/* ─── Dados padrão (usados apenas na primeira execução) ──────── */
+/* ─── Dados padrão ───────────────────────────────────────────── */
 const DEFAULT_DATA = {
   sections: [
     {
@@ -63,7 +64,6 @@ async function loadData() {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const d = await res.json();
     if (d && Array.isArray(d.sections)) return d;
-    /* Primeira execução: servidor retornou {} — salva os defaults */
     const defaults = JSON.parse(JSON.stringify(DEFAULT_DATA));
     saveData(defaults);
     return defaults;
@@ -90,8 +90,15 @@ function esc(s) {
 function dotClass(st) { return st === 'amber' ? 'dot amber' : st === 'offline' ? 'dot off' : 'dot'; }
 
 function cardHTML(link) {
+  /* data-* guardam todos os valores para preencher o modal de edição */
   return `
-    <a class="card" href="${esc(link.url || '#')}" data-id="${esc(link.id)}" draggable="false">
+    <a class="card" href="${esc(link.url || '#')}"
+       data-id="${esc(link.id)}"
+       data-title="${esc(link.title)}"
+       data-desc="${esc(link.desc)}"
+       data-url="${esc(link.url || '#')}"
+       data-status="${esc(link.status)}"
+       draggable="false">
       <div class="drag-handle" draggable="true" title="Arrastar para mover">${SVG.grip}</div>
       <div class="card-icon">${ICON_MAP[link.id] || SVG.link}</div>
       <div class="card-body">
@@ -101,7 +108,8 @@ function cardHTML(link) {
       <div class="card-right">
         <span class="${dotClass(link.status)}"></span>
         <span class="view-arrow">${SVG.chevron}</span>
-        <button class="btn-delete-card" data-id="${esc(link.id)}" title="Excluir" type="button">${SVG.trash}</button>
+        <button class="btn-edit-card"   data-id="${esc(link.id)}" title="Editar"   type="button">${SVG.pencilSm}</button>
+        <button class="btn-delete-card" data-id="${esc(link.id)}" title="Excluir"  type="button">${SVG.trash}</button>
       </div>
     </a>`;
 }
@@ -111,17 +119,17 @@ function sectionHTML(section) {
     <section class="section" data-section-id="${esc(section.id)}">
       <div class="section-header">
         <div class="section-label">${esc(section.label)}</div>
-        <button class="btn-delete-section" data-section-id="${esc(section.id)}" title="Excluir seção" type="button">${SVG.trash}</button>
+        <div class="section-actions">
+          <button class="btn-edit-section"   data-section-id="${esc(section.id)}" title="Renomear seção" type="button">${SVG.pencilSm}</button>
+          <button class="btn-delete-section" data-section-id="${esc(section.id)}" title="Excluir seção"  type="button">${SVG.trash}</button>
+        </div>
       </div>
       <div class="cards" data-section-id="${esc(section.id)}">${section.links.map(cardHTML).join('')}</div>
       <button class="btn-add-link" type="button">${SVG.plus} Adicionar link</button>
     </section>`;
 }
 
-/* ─── Render
-   Aceita data opcional para evitar race condition entre POST (save)
-   e GET (loadData) quando chamado logo após salvar localmente.
-   ─────────────────────────────────────────────────────────────── */
+/* ─── Render ─────────────────────────────────────────────────── */
 const main = document.getElementById('main-content');
 
 async function render(data = null) {
@@ -143,25 +151,61 @@ function toggleEditMode() {
     : `${SVG.pencil}<span>Editar</span>`;
 }
 
-/* ─── Modal: Adicionar ───────────────────────────────────────── */
+/* ─── Modal: Adicionar / Editar ──────────────────────────────── */
 const addOverlay = document.getElementById('modal-overlay');
-let _addMode = null, _addSectionId = null;
 
-function openAddModal(mode, sectionId) {
-  _addMode = mode; _addSectionId = sectionId || null;
-  const isLink = mode === 'link';
-  document.getElementById('modal-title').textContent = isLink ? 'Novo link' : 'Nova seção';
+/*
+  _addMode:
+    'link'         → criar novo link
+    'section'      → criar nova seção
+    'edit-link'    → editar link existente (usa _editId)
+    'edit-section' → renomear seção existente (usa _editId)
+*/
+let _addMode = null, _addSectionId = null, _editId = null;
+
+function openAddModal(mode, sectionId = null, editId = null) {
+  _addMode = mode;
+  _addSectionId = sectionId;
+  _editId = editId;
+
+  const isLink    = mode === 'link' || mode === 'edit-link';
+  const isEdit    = mode === 'edit-link' || mode === 'edit-section';
+
+  document.getElementById('modal-title').textContent =
+    mode === 'link'         ? 'Novo link'      :
+    mode === 'section'      ? 'Nova seção'     :
+    mode === 'edit-link'    ? 'Editar link'    : 'Renomear seção';
+
+  document.getElementById('modal-save').textContent = isEdit ? 'Salvar' : 'Adicionar';
+
   document.getElementById('modal-fields-link').style.display    = isLink ? '' : 'none';
   document.getElementById('modal-fields-section').style.display = isLink ? 'none' : '';
-  document.getElementById('input-title').value         = '';
-  document.getElementById('input-desc').value          = '';
-  document.getElementById('input-url').value           = '';
-  document.getElementById('input-status').value        = 'online';
-  document.getElementById('input-section-label').value = '';
+
+  /* Limpa ou pré-preenche */
+  if (mode === 'edit-link') {
+    const card = main.querySelector(`.card[data-id="${editId}"]`);
+    document.getElementById('input-title').value  = card?.dataset.title  ?? '';
+    document.getElementById('input-desc').value   = card?.dataset.desc   ?? '';
+    document.getElementById('input-url').value    = card?.dataset.url    ?? '';
+    document.getElementById('input-status').value = card?.dataset.status ?? 'online';
+  } else if (mode === 'edit-section') {
+    const lbl = main.querySelector(`.section[data-section-id="${editId}"] .section-label`);
+    document.getElementById('input-section-label').value = lbl?.textContent ?? '';
+  } else {
+    document.getElementById('input-title').value         = '';
+    document.getElementById('input-desc').value          = '';
+    document.getElementById('input-url').value           = '';
+    document.getElementById('input-status').value        = 'online';
+    document.getElementById('input-section-label').value = '';
+  }
+
   addOverlay.classList.add('open');
   setTimeout(() => {
-    (isLink ? document.getElementById('input-title')
-            : document.getElementById('input-section-label')).focus();
+    const focus = isLink
+      ? document.getElementById('input-title')
+      : document.getElementById('input-section-label');
+    focus?.focus();
+    focus?.select();
   }, 60);
 }
 
@@ -169,27 +213,49 @@ function closeAddModal() { addOverlay.classList.remove('open'); }
 
 async function handleAddSave() {
   const data = await loadData();
+
   if (_addMode === 'link') {
     const title = document.getElementById('input-title').value.trim();
     if (!title) { document.getElementById('input-title').focus(); return; }
-    const link = {
+    const sec = data.sections.find(s => s.id === _addSectionId);
+    if (!sec) return;
+    sec.links.push({
       id:     uid(),
       title,
       desc:   document.getElementById('input-desc').value.trim(),
       url:    document.getElementById('input-url').value.trim() || '#',
       status: document.getElementById('input-status').value,
-    };
-    const sec = data.sections.find(s => s.id === _addSectionId);
-    if (!sec) return;
-    sec.links.push(link);
-  } else {
+    });
+
+  } else if (_addMode === 'edit-link') {
+    const title = document.getElementById('input-title').value.trim();
+    if (!title) { document.getElementById('input-title').focus(); return; }
+    for (const sec of data.sections) {
+      const link = sec.links.find(l => l.id === _editId);
+      if (link) {
+        link.title  = title;
+        link.desc   = document.getElementById('input-desc').value.trim();
+        link.url    = document.getElementById('input-url').value.trim() || '#';
+        link.status = document.getElementById('input-status').value;
+        break;
+      }
+    }
+
+  } else if (_addMode === 'section') {
     const label = document.getElementById('input-section-label').value.trim();
     if (!label) { document.getElementById('input-section-label').focus(); return; }
     data.sections.push({ id: uid(), label, links: [] });
+
+  } else if (_addMode === 'edit-section') {
+    const label = document.getElementById('input-section-label').value.trim();
+    if (!label) { document.getElementById('input-section-label').focus(); return; }
+    const sec = data.sections.find(s => s.id === _editId);
+    if (sec) sec.label = label;
   }
+
   saveData(data);
   closeAddModal();
-  await render(data); // passa data local — sem race condition
+  await render(data);
 }
 
 /* ─── Modal: Confirmar exclusão ──────────────────────────────── */
@@ -198,14 +264,13 @@ let _pendingDelete = null;
 
 function openConfirmModal(type, ids) {
   _pendingDelete = { type, ...ids };
-  let name = '';
   if (type === 'link') {
     const card = main.querySelector(`.card[data-id="${ids.linkId}"]`);
-    name = card ? card.querySelector('.card-title').textContent : ids.linkId;
+    const name = card ? card.querySelector('.card-title').textContent : ids.linkId;
     document.getElementById('confirm-text').textContent = `Excluir "${name}"?`;
   } else {
-    const lbl = main.querySelector(`.section[data-section-id="${ids.sectionId}"] .section-label`);
-    name = lbl ? lbl.textContent : ids.sectionId;
+    const lbl  = main.querySelector(`.section[data-section-id="${ids.sectionId}"] .section-label`);
+    const name = lbl ? lbl.textContent : ids.sectionId;
     document.getElementById('confirm-text').textContent =
       `Excluir a seção "${name}" e todos os seus links?`;
   }
@@ -228,7 +293,7 @@ async function handleConfirmDelete() {
   }
   saveData(data);
   closeConfirmModal();
-  await render(data); // passa data local — sem race condition
+  await render(data);
 }
 
 /* ─── Drag and Drop ──────────────────────────────────────────── */
@@ -253,8 +318,6 @@ function onHandleDragEnd(e) {
   const card = e.currentTarget.closest('.card');
   if (card) card.classList.remove('dragging');
   clearDropStyles();
-  /* Não zera dragId aqui — o drop handler precisa dele.
-     O drop sempre dispara antes do dragend. */
 }
 
 function onCardsAreaDragOver(e) {
@@ -277,16 +340,14 @@ async function onCardsAreaDrop(e) {
   if (!dragId) return;
   clearDropStyles();
 
-  /* Captura tudo do evento ANTES de qualquer await —
-     o dragend pode disparar durante o await e alterar estado */
   const capturedDragId        = dragId;
   const capturedDragSectionId = dragSectionId;
-  dragId = null; dragSectionId = null; // reseta agora, antes do await
+  dragId = null; dragSectionId = null;
 
-  const targetCard    = e.target.closest('.card');
-  const targetCards   = e.target.closest('.cards');
-  const dropY         = e.clientY;
-  const targetCardId  = targetCard?.dataset.id;
+  const targetCard      = e.target.closest('.card');
+  const targetCards     = e.target.closest('.cards');
+  const dropY           = e.clientY;
+  const targetCardId    = targetCard?.dataset.id;
   const targetSectionId =
     targetCard?.closest('.section')?.dataset.sectionId ??
     targetCards?.dataset.sectionId;
@@ -298,7 +359,6 @@ async function onCardsAreaDrop(e) {
 
   const data = await loadData();
 
-  /* Remove o link da posição original */
   let movedLink = null;
   for (const sec of data.sections) {
     const idx = sec.links.findIndex(l => l.id === capturedDragId);
@@ -306,7 +366,6 @@ async function onCardsAreaDrop(e) {
   }
   if (!movedLink) { await render(); return; }
 
-  /* Insere na posição de destino */
   if (targetCardId && targetCardId !== capturedDragId) {
     const tSec = data.sections.find(s => s.id === targetSectionId);
     if (tSec) {
@@ -317,30 +376,46 @@ async function onCardsAreaDrop(e) {
     const tSec = data.sections.find(s => s.id === targetSectionId);
     if (tSec) tSec.links.push(movedLink);
   } else {
-    /* Soltar fora de qualquer seção: devolve à seção original */
     const origSec = data.sections.find(s => s.id === capturedDragSectionId);
     if (origSec) origSec.links.push(movedLink);
   }
 
   saveData(data);
-  await render(data); // passa data local — sem race condition entre POST e GET
+  await render(data);
 }
 
-/* ─── Bind events após render ────────────────────────────────── */
+/* ─── Bind events ────────────────────────────────────────────── */
 function bindEvents() {
   main.querySelectorAll('.btn-add-link').forEach(btn => {
     btn.addEventListener('click', () => openAddModal('link', btn.closest('.section').dataset.sectionId));
   });
   document.getElementById('btn-add-section').addEventListener('click', () => openAddModal('section'));
 
+  /* Editar card */
+  main.querySelectorAll('.btn-edit-card').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.preventDefault(); e.stopPropagation();
+      openAddModal('edit-link', null, btn.dataset.id);
+    });
+  });
+
+  /* Editar seção */
+  main.querySelectorAll('.btn-edit-section').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      openAddModal('edit-section', null, btn.dataset.sectionId);
+    });
+  });
+
+  /* Excluir card */
   main.querySelectorAll('.btn-delete-card').forEach(btn => {
     btn.addEventListener('click', e => {
-      e.preventDefault();
-      e.stopPropagation();
+      e.preventDefault(); e.stopPropagation();
       openConfirmModal('link', { linkId: btn.dataset.id });
     });
   });
 
+  /* Excluir seção */
   main.querySelectorAll('.btn-delete-section').forEach(btn => {
     btn.addEventListener('click', e => {
       e.stopPropagation();
@@ -348,9 +423,10 @@ function bindEvents() {
     });
   });
 
-  main.querySelectorAll('.drag-handle').forEach(handle => {
-    handle.addEventListener('dragstart', onHandleDragStart);
-    handle.addEventListener('dragend',   onHandleDragEnd);
+  /* Drag */
+  main.querySelectorAll('.drag-handle').forEach(h => {
+    h.addEventListener('dragstart', onHandleDragStart);
+    h.addEventListener('dragend',   onHandleDragEnd);
   });
 
   main.querySelectorAll('.cards').forEach(el => {

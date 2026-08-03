@@ -5,7 +5,7 @@
   margin-bottom: 28px;
 }
 
-/* Cabeçalho da seção: label + botão excluir seção */
+/* Cabeçalho da seção */
 .section-header {
   display: flex;
   align-items: center;
@@ -13,6 +13,13 @@
   margin-bottom: 10px;
   padding-left: 3px;
   min-height: 18px;
+}
+
+/* Grupo de botões de ação da seção (editar + excluir) */
+.section-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .section-label {
@@ -183,6 +190,57 @@ body.edit-mode .drag-handle {
   transform: translateX(2px);
 }
 body.edit-mode .view-arrow { display: none; }
+
+/* ─── Botão editar card (só aparece no modo edição) ─────────── */
+.btn-edit-card {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 9px;
+  border: 1.5px solid rgba(120, 116, 114, 0.25);
+  background: rgba(120, 116, 114, 0.08);
+  color: var(--text-2);
+  cursor: pointer;
+  transition: background 0.16s, border-color 0.16s, color 0.16s, transform 0.12s;
+}
+.btn-edit-card svg    { pointer-events: none; }
+.btn-edit-card:hover  {
+  background:   var(--surface-hov);
+  border-color: var(--text-2);
+  color:        var(--text-1);
+  transform:    scale(1.06);
+}
+.btn-edit-card:active { transform: scale(0.93); }
+
+body.edit-mode .btn-edit-card { display: flex; }
+
+/* ─── Botão editar seção (só aparece no modo edição) ────────── */
+.btn-edit-section {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  transition: background 0.13s, border-color 0.13s, color 0.13s;
+}
+.btn-edit-section svg   { pointer-events: none; }
+.btn-edit-section:hover {
+  background:   rgba(120, 116, 114, 0.12);
+  border-color: rgba(120, 116, 114, 0.30);
+  color:        var(--text-2);
+}
+
+body.edit-mode .btn-edit-section { display: flex; }
 
 /* ─── Botão excluir card (só aparece no modo edição) ─────────── */
 .btn-delete-card {
