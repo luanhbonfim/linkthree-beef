@@ -119,6 +119,7 @@ function sectionHTML(section) {
   return `
     <section class="section" data-section-id="${esc(section.id)}">
       <div class="section-header">
+        <div class="section-drag-handle" draggable="true" title="Arrastar seção">${SVG.grip}</div>
         <div class="section-label">${esc(section.label)}</div>
         <div class="section-actions">
           <button class="btn-edit-section"   data-section-id="${esc(section.id)}" title="Renomear seção" type="button">${SVG.pencilSm}</button>
@@ -298,11 +299,72 @@ async function handleConfirmDelete() {
 }
 
 /* ─── Drag and Drop ──────────────────────────────────────────── */
-let dragId = null, dragSectionId = null;
+let dragId = null, dragSectionId = null;   // drag de card
+let dragSecId = null;                       // drag de seção
 
 function clearDropStyles() {
-  document.querySelectorAll('.drop-before,.drop-after,.drop-empty')
-    .forEach(el => el.classList.remove('drop-before','drop-after','drop-empty'));
+  document.querySelectorAll('.drop-before,.drop-after,.drop-empty,.sec-drop-before,.sec-drop-after')
+    .forEach(el => el.classList.remove('drop-before','drop-after','drop-empty','sec-drop-before','sec-drop-after'));
+}
+
+/* ── Drag de seção ── */
+function onSecHandleDragStart(e) {
+  if (!document.body.classList.contains('edit-mode')) { e.preventDefault(); return; }
+  dragSecId = e.currentTarget.closest('.section').dataset.sectionId;
+  e.dataTransfer.setData('text/plain', dragSecId);
+  e.dataTransfer.effectAllowed = 'move';
+  requestAnimationFrame(() => e.currentTarget.closest('.section').classList.add('dragging'));
+}
+
+function onSecHandleDragEnd(e) {
+  e.currentTarget.closest('.section')?.classList.remove('dragging');
+  clearDropStyles();
+  dragSecId = null;
+}
+
+function onMainDragOver(e) {
+  if (!dragSecId) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  clearDropStyles();
+  const targetSec = e.target.closest('.section');
+  if (targetSec && targetSec.dataset.sectionId !== dragSecId) {
+    const rect = targetSec.getBoundingClientRect();
+    targetSec.classList.add(e.clientY > rect.top + rect.height / 2 ? 'sec-drop-after' : 'sec-drop-before');
+  }
+}
+
+async function onMainDrop(e) {
+  if (!dragSecId) return;
+  e.preventDefault();
+  clearDropStyles();
+
+  const capturedId = dragSecId;
+  dragSecId = null;
+
+  const targetSec  = e.target.closest('.section');
+  const dropY      = e.clientY;
+  const targetId   = targetSec?.dataset.sectionId;
+  let insertAfter  = false;
+  if (targetSec) {
+    const rect = targetSec.getBoundingClientRect();
+    insertAfter = dropY > rect.top + rect.height / 2;
+  }
+
+  const data = await loadData();
+  const idx = data.sections.findIndex(s => s.id === capturedId);
+  if (idx === -1) { await render(); return; }
+  const [moved] = data.sections.splice(idx, 1);
+
+  if (targetId && targetId !== capturedId) {
+    const tIdx = data.sections.findIndex(s => s.id === targetId);
+    data.sections.splice(insertAfter ? tIdx + 1 : tIdx, 0, moved);
+  } else {
+    data.sections.push(moved);
+  }
+
+  saveData(data);
+  await render(data);
 }
 
 function onHandleDragStart(e) {
@@ -424,16 +486,23 @@ function bindEvents() {
     });
   });
 
-  /* Drag */
+  /* Drag de card */
   main.querySelectorAll('.drag-handle').forEach(h => {
     h.addEventListener('dragstart', onHandleDragStart);
     h.addEventListener('dragend',   onHandleDragEnd);
   });
-
   main.querySelectorAll('.cards').forEach(el => {
     el.addEventListener('dragover', onCardsAreaDragOver);
     el.addEventListener('drop',     onCardsAreaDrop);
   });
+
+  /* Drag de seção */
+  main.querySelectorAll('.section-drag-handle').forEach(h => {
+    h.addEventListener('dragstart', onSecHandleDragStart);
+    h.addEventListener('dragend',   onSecHandleDragEnd);
+  });
+  main.addEventListener('dragover', onMainDragOver);
+  main.addEventListener('drop',     onMainDrop);
 }
 
 /* ─── Init ───────────────────────────────────────────────────── */

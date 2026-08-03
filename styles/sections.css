@@ -9,17 +9,38 @@
 .section-header {
   display: flex;
   align-items: center;
+  gap: 6px;
   justify-content: space-between;
   margin-bottom: 10px;
   padding-left: 3px;
   min-height: 18px;
 }
 
+/* Handle de drag da seção */
+.section-drag-handle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--text-3);
+  cursor: grab;
+  padding: 2px;
+}
+.section-drag-handle svg { pointer-events: none; }
+.section-drag-handle:hover  { color: var(--text-2); }
+.section-drag-handle:active { cursor: grabbing; }
+body.edit-mode .section-drag-handle { display: flex; }
+
+/* Indicadores de drop entre seções */
+.section.sec-drop-before { box-shadow: 0 -3px 0 0 var(--accent); }
+.section.sec-drop-after  { box-shadow: 0  3px 0 0 var(--accent); }
+
 /* Grupo de botões de ação da seção (editar + excluir) */
 .section-actions {
   display: flex;
   align-items: center;
   gap: 4px;
+  margin-left: auto;
 }
 
 .section-label {
