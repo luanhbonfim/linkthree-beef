@@ -1,4 +1,6 @@
 data.json
+data.json.migrated
+.env
 __pycache__/
 *.pyc
 *.pyo

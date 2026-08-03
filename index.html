@@ -63,6 +63,11 @@
 
       <!-- Campos: link -->
       <div class="modal-fields" id="modal-fields-link">
+        <!-- Seletor de ícone -->
+        <div class="modal-icon-picker-wrap">
+          <span class="picker-label">Ícone</span>
+          <div class="icon-picker-grid" id="icon-picker-grid"></div>
+        </div>
         <label>
           Nome
           <input type="text" id="input-title" placeholder="Ex: Sistema de Ponto" autocomplete="off">
@@ -114,11 +119,14 @@
   </div>
 
 
-  <!-- ─── BOTÃO MODO EDIÇÃO (canto superior direito) ──────────── -->
-  <button class="btn-edit-toggle" id="btn-edit-toggle" type="button">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-    <span>Editar</span>
-  </button>
+  <!-- ─── AÇÕES DO CANTO (tema + edição) ──────────────────────── -->
+  <div class="corner-actions">
+    <button class="btn-theme-toggle" id="btn-theme-toggle" type="button" title="Mudar tema"></button>
+    <button class="btn-edit-toggle"  id="btn-edit-toggle"  type="button">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      <span>Editar</span>
+    </button>
+  </div>
 
 
   <!-- ─── SCRIPTS ───────────────────────────────────────────── -->
